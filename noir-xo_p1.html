@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOIR.XO — Luxury Tic Tac Toe</title>
+<meta name="claude:search" content="A luxury black and gold Tic Tac Toe (XO) game. Play against the computer on two levels or with a friend, with score tracking, sound, and a glowing winning line.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;800&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#08070a;--gold:#d9b466;--hi:#fff0c2;--ivory:#f3ede0;--mute:#8d8577;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 40%,#171006,#000 65%);background-color:var(--bg);color:var(--ivory);font-family:Jost,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px;text-align:center}
+main{width:100%;max-width:400px}
+h1{font:800 40px Cinzel,serif;letter-spacing:6px;background:linear-gradient(100deg,#8a6a2a,var(--hi),#b48a3c,var(--hi),#8a6a2a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s steps(60) infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{color:var(--mute);letter-spacing:5px;font-size:11px;margin-bottom:20px}
+.row{display:flex;gap:8px;margin-bottom:12px}
+button{font:500 13px Jost,sans-serif;color:var(--ivory);background:var(--card);border:1px solid #d9b46640;border-radius:12px;cursor:pointer}
+.row button{flex:1;padding:11px 4px}
+button.on{background:linear-gradient(135deg,#f1d38a,#a97f32);color:#170f02;border-color:var(--hi)}
+.score{flex:1;background:var(--card);border:1px solid #d9b46630;border-radius:12px;padding:8px;font-size:11px;color:var(--mute);letter-spacing:2px}
+.score b{display:block;font:800 24px Cinzel,serif;color:var(--gold)}
+#status{min-height:26px;margin:4px 0 12px;font:500 16px Cinzel,serif;color:var(--hi)}
+#wrap{position:relative;padding:3px;border-radius:24px;background:linear-gradient(145deg,#b8934a,#171006 30%,#171006 70%,#b8934a);box-shadow:0 30px 70px #000,0 0 60px #d9b46622;}
+#wrap::after{content:'';position:absolute;inset:0;border-radius:24px;box-shadow:0 0 80px #d9b46660;pointer-events:none;animation:aura 4s ease-in-out infinite alternate}
+@keyframes aura{from{opacity:.2}}
+#laser{position:absolute;height:6px;margin-top:-3px;border-radius:6px;background:#fff0c2;box-shadow:0 0 10px #fff0c2,0 0 28px #e0a83a;transform-origin:0 50%;pointer-events:none;animation:beam .45s ease-out}
+@keyframes beam{from{width:0}}
+.dust{position:fixed;z-index:-1;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#e8c473;box-shadow:0 0 8px #e8c473;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh);opacity:0}}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#000;padding:12px;border-radius:21px}
+.cell{aspect-ratio:1;border-radius:12px;background:radial-gradient(circle at 50% 0,#15121a,#050406 70%);border-color:#d9b46628;box-shadow:inset 0 1px #ffffff14,inset 0 -12px 24px #000,0 6px 12px #000;padding:18%;transition:border-color .2s}
+.cell:hover{border-color:#d9b46690}
+.cell:active{transform:scale(.96)}
+.cell.win{border-color:var(--hi);box-shadow:0 0 22px #f1d38a80,inset 0 0 18px #d9b46650}
+svg{width:100%;height:100%;fill:none;stroke-width:11;stroke-linecap:round;display:block}
+svg *{stroke-dasharray:300;stroke-dashoffset:300;animation:draw .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.x{stroke:#ffd27a}
+.o{stroke:#eaf2ff}
+svg .g{stroke-width:24;opacity:.25}
+.score.now{border-color:#d9b466;transform:translateY(-4px)}
+.score{transition:transform .2s}
+.cell.dim{opacity:.3}
+#modes{flex-wrap:wrap}
+#modes button{flex:1 0 28%}
+#again{width:100%;padding:14px;margin-top:16px;letter-spacing:3px}
+.spark{position:fixed;width:7px;height:7px;background:var(--gold);pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),80vh) rotate(720deg);opacity:0}}
+#wrap{transition:transform .25s ease-out}
+.cell{touch-action:manipulation;user-select:none;position:relative;overflow:hidden;animation:deal .35s ease-out backwards}
+@keyframes deal{from{opacity:0;transform:rotateY(90deg) scale(.5)}}
+.cell svg{animation:pop .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:scale(1.8) rotate(-90deg);opacity:0}}
+.cell.win{animation:winner .9s ease-in-out .3s infinite alternate}
+@keyframes winner{to{transform:scale(1.06)}}
+.ripple{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,transparent 40%,#f1d38a99 60%,transparent 70%);animation:ripple .6s ease-out forwards;pointer-events:none}
+@keyframes ripple{from{transform:scale(0)}to{transform:scale(1.8);opacity:0}}
+#status,.score b{animation:rise-in .45s ease-out}
+@keyframes rise-in{from{opacity:0;transform:translateY(10px) scale(.9)}}
+html.tint main,html.tint .dust{filter:hue-rotate(var(--hue))}
+#champ{position:fixed;inset:0;z-index:5;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;animation:rise-in .6s}
+#champ[hidden]{display:none}
+#champ div{font-size:80px;animation:winner 1s infinite alternate}
+#champ h2{font:800 28px Cinzel,serif;color:var(--hi);letter-spacing:3px}
+#champ button{padding:14px 30px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.dust,.spark,.ripple{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>NOIR.XO</h1>
+<p class="sub">THE ROYAL EDITION · FIRST TO 5</p>
+<div class="row" id="modes">
+<button data-m="easy">Easy</button><button data-m="medium" class="on">Medium</button><button data-m="tough">Tough</button><button data-m="advanced">Advanced</button><button data-m="duo">2 Players</button>
+</div>
+<div class="row">
+<div class="score">X<b id="sx">0</b></div><div class="score">DRAW<b id="sd">0</b></div><div class="score">O<b id="so">0</b></div>
+</div>
+<p id="status" aria-live="polite"></p>
+<div id="wrap"><div id="board"></div></div>
+<div class="row"><button id="again">NEW ROUND</button><button id="undo">UNDO</button></div>
+<div class="row"><button id="sound" class="on">Sound On</button><button id="reset">Reset Score</button><button id="theme">Theme: Gold</button></div>
+</main>
+<div id="champ" role="dialog" hidden><div>👑</div><h2 id="champText"></h2><button id="rematch" class="on">PLAY AGAIN</button></div>
+<script>
+const $=id=>document.getElementById(id),L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const X='<svg viewBox="0 0 100 100" class="x"><path class="g" d="M18 18L82 82M82 18L18 82"/><path d="M18 18L82 82"/><path d="M82 18L18 82"/></svg>',O='<svg viewBox="0 0 100 100" class="o"><circle class="g" cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="34"/></svg>';
+let b,turn,over,mode='medium',score={X:0,O:0,D:0},starter='X',timer,snd=true,ac;
+const cells=[...Array(9)].map((_,i)=>{const c=document.createElement('button');c.className='cell';c.onclick=c.onpointerdown=()=>{if(!over&&!b[i]&&(mode==='duo'||turn==='X'))move(i)};$('board').append(c);return c});
+function tone(f,d=.15){if(!snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const winLine=s=>L.find(l=>s[l[0]]&&l.every(i=>s[i]===s[l[0]]));
+const free=s=>s.map((v,i)=>v?-1:i).filter(i=>i>=0);
+function minimax(s,p,d){if(winLine(s))return d-10;const f=free(s);if(!f.length)return 0;let best=-99;for(const i of f){s[i]=p;best=Math.max(best,-minimax(s,p==='X'?'O':'X',d+1));s[i]=''}return best}
+function ai(){const f=free(b),r=()=>f[Math.random()*f.length|0],spot=p=>f.find(i=>{b[i]=p;const w=winLine(b);b[i]='';return w});if(mode==='easy')return r();if(mode!=='advanced'){const s=spot('O')??spot('X');if(s!==undefined)return s;if(mode==='medium'||Math.random()<.3)return r()}if(f.length===9)return[0,2,4,6,8][Math.random()*5|0];let best=-99,pick=[];for(const i of f){b[i]='O';const v=-minimax(b,'X',1);b[i]='';if(v>best){best=v;pick=[i]}else if(v===best)pick.push(i)}return pick[Math.random()*pick.length|0]}
+function replay(el){el.style.animation='none';void el.offsetWidth;el.style.animation=''}
+function say(t){$('status').textContent=t;replay($('status'))}
+function show(){$('sx').parentNode.classList.toggle('now',turn==='X');$('so').parentNode.classList.toggle('now',turn==='O');say(mode==='duo'?turn+'’s turn':turn==='X'?'Your move':'Computer is thinking…')}
+function next(){show();if(mode!=='duo'&&turn==='O')timer=setTimeout(()=>move(ai()),250)}
+function move(i){h.push(i);b[i]=turn;cells[i].innerHTML=turn==='X'?X:O;const r=document.createElement('i');r.className='ripple';cells[i].append(r);setTimeout(()=>r.remove(),650);tone(turn==='X'?520:390);navigator.vibrate?.(25);
+const w=winLine(b);
+if(w){over=true;w.forEach(n=>cells[n].classList.add('win'));laser(cells[w[0]],cells[w[2]]);cells.forEach((c,n)=>{if(!w.includes(n))c.classList.add('dim')});score[turn]++;say(mode==='duo'?turn+' wins!':turn==='X'?'Victory is yours!':'The computer wins');if(mode==='duo'||turn==='X'){party();[523,659,784,1046].forEach((f,k)=>setTimeout(()=>tone(f,.3),k*110))}}
+else if(!free(b).length){over=true;score.D++;say('A noble draw');tone(220,.4)}
+else{turn=turn==='X'?'O':'X';next()}
+scores();if(w&&score[turn]>=5){const n=mode==='duo'?'Player '+turn:turn==='X'?'You':'Computer';champT=setTimeout(()=>{$('champText').textContent=n+(n==='You'?' are':' is')+' the Champion';$('champ').hidden=false;party()},1200)}}
+let champT,th=0;
+const themes=[['Gold',0],['Ruby',-45],['Emerald',100],['Amethyst',230]];
+$('theme').onclick=e=>{th=(th+1)%themes.length;e.target.textContent='Theme: '+themes[th][0];document.documentElement.classList.toggle('tint',th>0);document.documentElement.style.setProperty('--hue',themes[th][1]+'deg')};
+$('rematch').onclick=()=>{$('champ').hidden=true;clearScore()};
+function laser(a,c){const x=a.offsetLeft+a.offsetWidth/2,y=a.offsetTop+a.offsetHeight/2,dx=c.offsetLeft-a.offsetLeft,dy=c.offsetTop-a.offsetTop,l=document.createElement('div');l.id='laser';l.style.cssText='left:'+x+'px;top:'+y+'px;width:'+Math.hypot(dx,dy)+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)';$('wrap').append(l)}
+for(let i=0;i<14;i++){const d=document.createElement('i');d.className='dust';d.style.left=Math.random()*100+'vw';d.style.animationDuration=7+Math.random()*9+'s';d.style.animationDelay=-Math.random()*14+'s';document.body.append(d)}
+function scores(){[['sx','X'],['so','O'],['sd','D']].forEach(([id,k])=>{const e=$(id);if(e.textContent!=score[k]){e.textContent=score[k];replay(e)}})}
+$('wrap').onpointermove=e=>{if(e.pointerType!=='mouse')return;const r=$('wrap').getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('wrap').style.transform='perspective(800px) rotateX('+(-y*10)+'deg) rotateY('+(x*10)+'deg)'};
+$('wrap').onpointerleave=$('wrap').onpointerup=()=>$('wrap').style.transform='';
+function party(){for(let i=0;i<60;i++){const s=document.createElement('i');s.className='spark';s.style.left=Math.random()*100+'vw';s.style.top='10vh';s.style.setProperty('--dx',(Math.random()*160-80)+'px');s.style.animationDelay=Math.random()*.5+'s';document.body.append(s);setTimeout(()=>s.remove(),2500)}}
+function round(){clearTimeout(champT);clearTimeout(timer);$('laser')?.remove();b=Array(9).fill('');over=false;h=[];turn=starter;starter=starter==='X'?'O':'X';cells.forEach(c=>{c.innerHTML='';c.classList.remove('win','dim')});cells.forEach((c,i)=>{c.style.animation='none';void c.offsetWidth;c.style.animation='';c.style.animationDelay=i*25+'ms'});next()}
+function clearScore(){score={X:0,O:0,D:0};starter='X';scores();round()}
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;mode=m;[...$('modes').children].forEach(x=>x.classList.toggle('on',x===e.target));clearScore()};
+let h=[];
+$('undo').onclick=()=>{const n=mode==='duo'?1:2;if(over||h.length<n||(mode!=='duo'&&turn!=='X'))return;for(let k=0;k<n;k++){const i=h.pop();b[i]='';cells[i].innerHTML=''}if(mode==='duo')turn=turn==='X'?'O':'X';show()};
+$('again').onclick=round;$('reset').onclick=clearScore;
+$('sound').onclick=e=>{snd=!snd;e.target.classList.toggle('on',snd);e.target.textContent=snd?'Sound On':'Sound Off'};
+round();
+</script>
+</body>
+</html>
