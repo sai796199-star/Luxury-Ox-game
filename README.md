@@ -31,12 +31,7 @@ HOW TO PLAY
 
 READY TO PLAY?
 
-🎮 "PLAY LUXURY OX GAME" (https://sai796199-star.github.io/Luxury-Ox-game/noir-xo_p1.html)
-
-Click above to launch the game and enjoy the experience.
-
-Direct Game Link:
-https://sai796199-star.github.io/Luxury-Ox-game/noir-xo_p1.html
+"✦ PLAY LUXURY OX GAME" (https://sai796199-star.github.io/Luxury-Ox-game/noir-xo_p1.html)
 
 PROJECT DETAILS
 
